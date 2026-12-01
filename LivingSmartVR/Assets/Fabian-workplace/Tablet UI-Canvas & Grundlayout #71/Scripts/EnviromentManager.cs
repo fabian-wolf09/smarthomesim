@@ -26,16 +26,27 @@ public class EnviromentManager : MonoBehaviour
     [Range(0, 23)] [SerializeField] private int nightStartHour = 20;
 
     [Header("Weather Simulation")]
-    [Tooltip("Alle wie viele simulierte Stunden das Wetter aktualisiert wird")]
-    [SerializeField] private int weatherUpdateIntervalHours = 3;
+    [Tooltip("Alle wie viele echte Sekunden sich das Wetter ändert (0 = kein automatischer Wechsel)")]
+    [SerializeField] private float weatherUpdateIntervalSeconds = 75f;
+
+    [Header("Outdoor Temperature")]
+    [Tooltip("Alle wie viele echte Sekunden sich die Außentemperatur ändert (0 = kein automatischer Wechsel)")]
+    [SerializeField] private float temperatureUpdateIntervalSeconds = 90f;
     [SerializeField] private float minTemperature = -10f;
     [SerializeField] private float maxTemperature = 35f;
+
+    [Header("Indoor Temperature")]
+    [SerializeField] private float indoorTemperature = 21f;
+    [SerializeField] private float minIndoorTemperature = 15f;
+    [SerializeField] private float maxIndoorTemperature = 30f;
 
     [Header("Icons")]
     [SerializeField] private string iconFolder = "Icons";
 
     public event Action OnTimeChanged;
     public event Action OnWeatherChanged;
+    public event Action OnTemperatureChanged;
+    public event Action OnIndoorTemperatureChanged;
     public event Action OnTimeSpeedChanged;
 
     public int SimulatedMinutes => simulatedMinutes;
@@ -46,10 +57,12 @@ public class EnviromentManager : MonoBehaviour
     public bool IsNight => Hours < dayStartHour || Hours >= nightStartHour;
     public WeatherCondition CurrentWeather => currentCondition;
     public float Temperature => currentTemperature;
+    public float IndoorTemperature => indoorTemperature;
 
     private int simulatedMinutes;
     private float timeAccumulator;
-    private int weatherUpdateBlock = -1;
+    private float weatherTimer;
+    private float temperatureTimer;
     private bool lastIsNight;
     private WeatherCondition currentCondition;
     private float currentTemperature;
@@ -65,8 +78,9 @@ public class EnviromentManager : MonoBehaviour
         currentSpeedIndex = Mathf.Clamp(currentSpeedIndex, 0, timeSpeeds.Length - 1);
         simulatedMinutes = startHour * 60;
         lastIsNight = IsNight;
+        indoorTemperature = Mathf.Clamp(indoorTemperature, minIndoorTemperature, maxIndoorTemperature);
         RollWeather();
-        weatherUpdateBlock = CurrentWeatherBlock();
+        RollTemperature();
     }
 
     private void OnDestroy()
@@ -78,6 +92,7 @@ public class EnviromentManager : MonoBehaviour
     {
         TimeSim();
         WeatherSim();
+        TemperatureSim();
     }
 
     private void TimeSim()
@@ -97,7 +112,29 @@ public class EnviromentManager : MonoBehaviour
             changed = true;
         }
 
-        if (changed) OnTimeChanged?.Invoke();
+        if (changed)
+        {
+            OnTimeChanged?.Invoke();
+            CheckDayNight();
+        }
+    }
+
+    public void SetTimeMinutes(int totalMinutes)
+    {
+        simulatedMinutes = Mathf.Clamp(totalMinutes, 0, 1439);
+        timeAccumulator = 0f;
+        OnTimeChanged?.Invoke();
+        CheckDayNight();
+    }
+
+    private void CheckDayNight()
+    {
+        bool isNight = IsNight;
+        if (isNight != lastIsNight)
+        {
+            lastIsNight = isNight;
+            OnWeatherChanged?.Invoke();
+        }
     }
 
     public void CycleTimeSpeed()
@@ -125,6 +162,8 @@ public class EnviromentManager : MonoBehaviour
     public string GetFormattedTime() => $"{Hours:00}:{Minutes:00}";
 
     public string GetFormattedTemperature() => $"{Temperature:0}°C";
+
+    public string GetFormattedIndoorTemperature() => $"{IndoorTemperature:0}°C";
 
     public string GetTimeSpeedLabel() => GetTimeSpeedLabel(TimeSpeed);
 
@@ -165,33 +204,59 @@ public class EnviromentManager : MonoBehaviour
         return sprite;
     }
 
+    public void SetWeather(WeatherCondition condition)
+    {
+        currentCondition = condition;
+        weatherTimer = 0f;
+        OnWeatherChanged?.Invoke();
+    }
+
+    public void SetTemperature(float temperature)
+    {
+        currentTemperature = Mathf.Clamp(temperature, minTemperature, maxTemperature);
+        temperatureTimer = 0f;
+        OnTemperatureChanged?.Invoke();
+    }
+
+    public void SetIndoorTemperature(float temperature)
+    {
+        indoorTemperature = Mathf.Clamp(temperature, minIndoorTemperature, maxIndoorTemperature);
+        OnIndoorTemperatureChanged?.Invoke();
+    }
+
     private void WeatherSim()
     {
-        bool isNight = IsNight;
-        int block = CurrentWeatherBlock();
-        bool newBlock = block != weatherUpdateBlock;
+        if (weatherUpdateIntervalSeconds <= 0f) return;
 
-        if (newBlock)
+        weatherTimer += Time.deltaTime;
+        if (weatherTimer >= weatherUpdateIntervalSeconds)
         {
-            weatherUpdateBlock = block;
+            weatherTimer -= weatherUpdateIntervalSeconds;
             RollWeather();
-        }
-
-        if (newBlock || isNight != lastIsNight)
-        {
-            lastIsNight = isNight;
             OnWeatherChanged?.Invoke();
         }
     }
 
-    private int CurrentWeatherBlock()
+    private void TemperatureSim()
     {
-        return simulatedMinutes / (Mathf.Max(1, weatherUpdateIntervalHours) * 60);
+        if (temperatureUpdateIntervalSeconds <= 0f) return;
+
+        temperatureTimer += Time.deltaTime;
+        if (temperatureTimer >= temperatureUpdateIntervalSeconds)
+        {
+            temperatureTimer -= temperatureUpdateIntervalSeconds;
+            RollTemperature();
+            OnTemperatureChanged?.Invoke();
+        }
     }
 
     private void RollWeather()
     {
-        currentTemperature = UnityEngine.Random.Range(minTemperature, maxTemperature);
         currentCondition = (WeatherCondition)UnityEngine.Random.Range(0, Enum.GetValues(typeof(WeatherCondition)).Length);
+    }
+
+    private void RollTemperature()
+    {
+        currentTemperature = UnityEngine.Random.Range(minTemperature, maxTemperature);
     }
 }
