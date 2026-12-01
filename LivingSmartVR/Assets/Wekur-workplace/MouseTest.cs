@@ -8,6 +8,9 @@ public class MouseTest : MonoBehaviour
     [SerializeField] GameObject placing; 
     [SerializeField] LayerMask targetLayer; 
 
+    [SerializeField] GameObject placeObj;
+
+
 
     [Header("VR/mouse settings")]
     [SerializeField] bool vrMode; 
@@ -43,36 +46,43 @@ public class MouseTest : MonoBehaviour
 
     void doMouseCheck()
     {
-         if(Keyboard.current.wKey.isPressed)
-        {
-            RaycastHit hit;
-            Vector3 mouse = Mouse.current.position.ReadValue();
-            Ray ray = Camera.main.ScreenPointToRay(mouse);
-            Vector3 mousePos = Camera.main.ScreenToWorldPoint(mouse);
 
-            
-            if (Physics.Raycast(ray.origin, ray.direction * 1000, out hit, Mathf.Infinity, targetLayer))
-            {
-                print("Found an object - distance: " + hit.distance);
-                GameObject found = hit.collider.gameObject;    
-                lastHit = ray;             
-                Debug.Log(mouse + "(" + mousePos + ") - | " + transform.position);
-                Debug.DrawRay(ray.origin, ray.direction * 10, Color.yellow);
-            }
-            else
-            {
-                Debug.DrawRay(ray.origin, ray.direction * 10, Color.yellow);
-                Debug.Log("no hit");
-                Debug.DrawRay(lastHit.origin, lastHit.direction * 10, Color.red);
-            }
-                
-
-        }
-
-        void doVrCheck()
+        if (Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             
+        
+    
+        RaycastHit hit;
+        Vector3 mouse = Mouse.current.position.ReadValue();
+        Ray ray = Camera.main.ScreenPointToRay(mouse);
+        Vector3 mousePos = Camera.main.ScreenToWorldPoint(mouse);
+        if (Physics.Raycast(ray.origin, ray.direction * 1000, out hit, Mathf.Infinity))
+        {
+            print("Found an object - distance: " + hit.distance);
+            GameObject found = hit.collider.gameObject;    
+            lastHit = ray;             
+            Debug.DrawRay(ray.origin, ray.direction * 10, Color.yellow);
+            GameObject newInstance = Instantiate(
+            placeObj,
+            hit.point,
+            Quaternion.identity
+            );
         }
+        else
+        {
+            Debug.DrawRay(ray.origin, ray.direction * 10, Color.yellow);
+            Debug.Log("no hit");
+            Debug.DrawRay(lastHit.origin, lastHit.direction * 10, Color.red);
+        }
+        
+        }
+
     }
+
+    void doVrCheck()
+    {
+        
+    }
+    
 }
 

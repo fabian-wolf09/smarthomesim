@@ -1,12 +1,7 @@
 using UnityEngine;
 
-public class DeviceDecorator : MonoBehaviour
+public class BackgroundManager : MonoBehaviour
 {
-    [SerializeField] public bool canBePlacedOnWall = false; 
-    [SerializeField] public bool canBePlacedOnFloor = false; 
-    [SerializeField] public bool canBePlacedOnCeiling = false; 
-    
-
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
