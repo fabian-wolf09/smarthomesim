@@ -17,6 +17,10 @@ public class MouseTest : MonoBehaviour
     [SerializeField] bool mouseMode; 
 
 
+    [Header("Snapping")]
+    [SerializeField] bool snap; 
+    [SerializeField] bool reset; 
+
 
     private Ray lastHit;    
     private InputAction forward; 
@@ -58,20 +62,22 @@ public class MouseTest : MonoBehaviour
         Vector3 mousePos = Camera.main.ScreenToWorldPoint(mouse);
         if (Physics.Raycast(ray.origin, ray.direction * 1000, out hit, Mathf.Infinity))
         {
+            
+            
             print("Found an object - distance: " + hit.distance);
             GameObject found = hit.collider.gameObject;    
             lastHit = ray;             
             Debug.DrawRay(ray.origin, ray.direction * 10, Color.yellow);
             GameObject newInstance = Instantiate(
-            placeObj,
-            hit.point,
-            Quaternion.identity
+                placeObj,
+                hit.point,
+                Quaternion.identity
             );
+            newInstance.AddComponent<Placed>(); 
         }
         else
         {
             Debug.DrawRay(ray.origin, ray.direction * 10, Color.yellow);
-            Debug.Log("no hit");
             Debug.DrawRay(lastHit.origin, lastHit.direction * 10, Color.red);
         }
         
