@@ -16,7 +16,7 @@ public class EnviromentManager : MonoBehaviour
     [SerializeField] private float realMinutesPerDayAt1x = 10f;
 
     [Tooltip("Verfügbare Geschwindigkeiten, durch die geschaltet wird")]
-    [SerializeField] private float[] timeSpeeds = { 0f, 1f, 2f, 8f };
+    [SerializeField] private float[] timeSpeeds = { 0f, 1f, 4f, 8f };
 
     [Tooltip("Index der Startgeschwindigkeit in timeSpeeds (1 = 1x)")]
     [SerializeField] private int currentSpeedIndex = 1;
@@ -26,11 +26,11 @@ public class EnviromentManager : MonoBehaviour
     [Range(0, 23)] [SerializeField] private int nightStartHour = 20;
 
     [Header("Weather Simulation")]
-    [Tooltip("Alle wie viele echte Sekunden sich das Wetter ändert (0 = kein automatischer Wechsel)")]
+    [Tooltip("Alle wie viele Sekunden bei 1x sich das Wetter ändert (0 = kein automatischer Wechsel)")]
     [SerializeField] private float weatherUpdateIntervalSeconds = 75f;
 
     [Header("Outdoor Temperature")]
-    [Tooltip("Alle wie viele echte Sekunden sich die Außentemperatur ändert (0 = kein automatischer Wechsel)")]
+    [Tooltip("Alle wie viele Sekunden bei 1x sich die Außentemperatur ändert (0 = kein automatischer Wechsel)")]
     [SerializeField] private float temperatureUpdateIntervalSeconds = 90f;
     [SerializeField] private float minTemperature = -10f;
     [SerializeField] private float maxTemperature = 35f;
@@ -169,7 +169,16 @@ public class EnviromentManager : MonoBehaviour
 
     public static string GetTimeSpeedLabel(float speed) => $"{speed:0}x";
 
-    public string GetTimeSpeedIconName() => GetTimeSpeedLabel();
+    private static readonly string[] TimeSpeedIconNames = { "0x", "1x", "2x", "4x" };
+
+    public string GetTimeSpeedIconName()
+    {
+        if (currentSpeedIndex >= 0 && currentSpeedIndex < TimeSpeedIconNames.Length)
+        {
+            return TimeSpeedIconNames[currentSpeedIndex];
+        }
+        return GetTimeSpeedLabel();
+    }
 
     public Sprite GetTimeSpeedIcon() => LoadIcon(GetTimeSpeedIconName());
 
@@ -226,9 +235,10 @@ public class EnviromentManager : MonoBehaviour
 
     private void WeatherSim()
     {
-        if (weatherUpdateIntervalSeconds <= 0f) return;
+        float speed = TimeSpeed;
+        if (weatherUpdateIntervalSeconds <= 0f || speed <= 0f) return;
 
-        weatherTimer += Time.deltaTime;
+        weatherTimer += Time.deltaTime * speed;
         if (weatherTimer >= weatherUpdateIntervalSeconds)
         {
             weatherTimer -= weatherUpdateIntervalSeconds;
@@ -239,9 +249,10 @@ public class EnviromentManager : MonoBehaviour
 
     private void TemperatureSim()
     {
-        if (temperatureUpdateIntervalSeconds <= 0f) return;
+        float speed = TimeSpeed;
+        if (temperatureUpdateIntervalSeconds <= 0f || speed <= 0f) return;
 
-        temperatureTimer += Time.deltaTime;
+        temperatureTimer += Time.deltaTime * speed;
         if (temperatureTimer >= temperatureUpdateIntervalSeconds)
         {
             temperatureTimer -= temperatureUpdateIntervalSeconds;
