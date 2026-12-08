@@ -62,9 +62,10 @@ public class MouseTest : MonoBehaviour
         Vector3 mousePos = Camera.main.ScreenToWorldPoint(mouse);
         if (Physics.Raycast(ray.origin, ray.direction * 1000, out hit, Mathf.Infinity))
         {
-            
-            
-            print("Found an object - distance: " + hit.distance);
+
+            if (hit.collider.gameObject.GetComponent<isWall>())
+            {
+                print("Found an object - distance: " + hit.distance);
             GameObject found = hit.collider.gameObject;    
             lastHit = ray;             
             Debug.DrawRay(ray.origin, ray.direction * 10, Color.yellow);
@@ -73,7 +74,9 @@ public class MouseTest : MonoBehaviour
                 hit.point,
                 Quaternion.identity
             );
-            newInstance.AddComponent<Placed>(); 
+            newInstance.AddComponent<Placed>();     
+            }
+            
         }
         else
         {
