@@ -694,66 +694,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d5193574f7f3bb0789ca48b44fc9c75, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnviromentVisuals
-  environment: {fileID: 394689837}
-  sunLight: {fileID: 0}
-  weatherFollowTarget: {fileID: 0}
-  sunYaw: -30
-  daySunIntensity: 1.25
-  nightSunIntensity: 0.12
-  daySunColor:
-    r: 1
-    g: 0.96
-    b: 0.88
-    a: 1
-  horizonSunColor:
-    r: 1
-    g: 0.55
-    b: 0.25
-    a: 1
-  nightSunColor:
-    r: 0.45
-    g: 0.58
-    b: 0.85
-    a: 1
-  daySkyTint:
-    r: 0.5
-    g: 0.65
-    b: 0.85
-    a: 1
-  horizonSkyTint:
-    r: 0.85
-    g: 0.55
-    b: 0.4
-    a: 1
-  nightSkyTint:
-    r: 0.06
-    g: 0.08
-    b: 0.16
-    a: 1
-  overcastSkyTint:
-    r: 0.45
-    g: 0.48
-    b: 0.52
-    a: 1
-  dayGroundColor:
-    r: 0.35
-    g: 0.33
-    b: 0.3
-    a: 1
-  nightGroundColor:
-    r: 0.05
-    g: 0.05
-    b: 0.08
-    a: 1
-  rainParticles: {fileID: 0}
-  snowParticles: {fileID: 0}
-  snowTemperatureThreshold: 0
-  weatherAreaSize: 18
-  weatherSpawnHeight: 9
-  runtimeSkybox: {fileID: 0}
-  generatedParticleMaterial: {fileID: 0}
-  generatedParticleTexture: {fileID: 0}
-  weatherRoot: {fileID: 0}
 --- !u!1 &404197975
 GameObject:
   m_ObjectHideFlags: 0
@@ -2330,7 +2270,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 152, y: 0}
+  m_AnchoredPosition: {x: 160, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &859409310
