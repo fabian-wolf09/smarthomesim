@@ -4,11 +4,11 @@ using UnityEngine;
 public enum DeviceType
 {
     Light,
-    Thermostat,
+    Climate,
+    Blinds,
     Camera,
     Lock,
     Sensor,
-    Plug,
     Other
 }
 public class SmartDevice : MonoBehaviour
@@ -33,7 +33,7 @@ public class SmartDevice : MonoBehaviour
 
     private DeviceManager manager;
 
-    private void Awake()
+    protected virtual void Awake()
     {
         if (string.IsNullOrWhiteSpace(deviceId))
         {
@@ -46,12 +46,12 @@ public class SmartDevice : MonoBehaviour
         }
     }
 
-    private void Start()
+    protected virtual void Start()
     {
         RegisterWithManager();
     }
 
-    private void OnDestroy()
+    protected virtual void OnDestroy()
     {
         if (manager != null)
         {
@@ -107,7 +107,7 @@ public class SmartDevice : MonoBehaviour
         NotifyUpdated();
     }
 
-    public void SetPowerState(bool state)
+    public virtual void SetPowerState(bool state)
     {
         if (isOn == state) return;
 
@@ -137,7 +137,7 @@ public class SmartDevice : MonoBehaviour
         manager.RegisterDevice(this);
     }
 
-    private void NotifyUpdated()
+    protected void NotifyUpdated()
     {
         if (manager != null)
         {
